@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "copilot-set-working-directory": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "./server/index.mjs"
+      ],
+      "cwd": ".",
+      "tools": [
+        "setWorkingDirectory"
+      ]
+    }
+  }
+}

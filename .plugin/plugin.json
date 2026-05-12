@@ -1,0 +1,35 @@
+{
+  "name": "copilot-set-working-directory",
+  "description": "Adds a setWorkingDirectory tool for Copilot CLI and rewrites subsequent relative tool calls to use the selected directory.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Darren Kattan",
+    "url": "https://github.com/dkattan"
+  },
+  "homepage": "https://github.com/dkattan/copilot-set-working-directory",
+  "repository": "https://github.com/dkattan/copilot-set-working-directory",
+  "license": "MIT",
+  "keywords": [
+    "copilot-cli",
+    "plugin",
+    "mcp",
+    "working-directory",
+    "cwd"
+  ],
+  "category": "productivity",
+  "skills": "skills/",
+  "hooks": "hooks.json",
+  "mcpServers": {
+    "copilot-set-working-directory": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "./server/index.mjs"
+      ],
+      "cwd": ".",
+      "tools": [
+        "setWorkingDirectory"
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "node \"${PLUGIN_ROOT}/scripts/session-start.mjs\"",
+        "powershell": "node \"${PLUGIN_ROOT}/scripts/session-start.mjs\"",
+        "timeoutSec": 5
+      }
+    ],
+    "userPromptSubmitted": [
+      {
+        "type": "command",
+        "bash": "node \"${PLUGIN_ROOT}/scripts/user-prompt-submitted.mjs\"",
+        "powershell": "node \"${PLUGIN_ROOT}/scripts/user-prompt-submitted.mjs\"",
+        "timeoutSec": 5
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "node \"${PLUGIN_ROOT}/scripts/pre-tool-use.mjs\"",
+        "powershell": "node \"${PLUGIN_ROOT}/scripts/pre-tool-use.mjs\"",
+        "timeoutSec": 5
+      }
+    ],
+    "sessionEnd": [
+      {
+        "type": "command",
+        "bash": "node \"${PLUGIN_ROOT}/scripts/session-end.mjs\"",
+        "powershell": "node \"${PLUGIN_ROOT}/scripts/session-end.mjs\"",
+        "timeoutSec": 5
+      }
+    ]
+  }
+}
