@@ -7,13 +7,20 @@ import { PLUGIN_NAME, TOOL_NAME } from "../lib/constants.mjs";
 import { resolveDirectoryInput } from "../lib/path-utils.mjs";
 import { getPrimaryActualCwd, loadState, setSelectedCwd, withLockedState } from "../lib/state.mjs";
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const SUPPORTED_PROTOCOL_VERSION = "2024-11-05";
 
 let buffer = Buffer.alloc(0);
+let transportMode = null;
 
 function writeMessage(message) {
   const payload = Buffer.from(JSON.stringify(message), "utf8");
+  if (transportMode === "raw-json") {
+    process.stdout.write(payload);
+    process.stdout.write("\n");
+    return;
+  }
+
   process.stdout.write(`Content-Length: ${payload.length}\r\n\r\n`);
   process.stdout.write(payload);
 }
@@ -185,7 +192,7 @@ async function handleRequest(message) {
 }
 
 function parseContentLength(headerText) {
-  const headerLines = headerText.split("\r\n");
+  const headerLines = headerText.split(/\r?\n/);
   const contentLengthLine = headerLines.find((line) => line.toLowerCase().startsWith("content-length:"));
 
   if (!contentLengthLine) {
@@ -195,20 +202,68 @@ function parseContentLength(headerText) {
   return Number.parseInt(contentLengthLine.split(":")[1].trim(), 10);
 }
 
+function findHeaderBoundary(bufferToInspect) {
+  const crlfBoundary = bufferToInspect.indexOf("\r\n\r\n");
+  if (crlfBoundary !== -1) {
+    return {
+      index: crlfBoundary,
+      delimiterLength: 4,
+    };
+  }
+
+  const lfBoundary = bufferToInspect.indexOf("\n\n");
+  if (lfBoundary !== -1) {
+    return {
+      index: lfBoundary,
+      delimiterLength: 2,
+    };
+  }
+
+  return null;
+}
+
+function tryParseRawJsonBuffer() {
+  const rawText = buffer.toString("utf8");
+  const trimmed = rawText.trim();
+  if (trimmed.length === 0) {
+    buffer = Buffer.alloc(0);
+    return null;
+  }
+
+  try {
+    const message = JSON.parse(trimmed);
+    buffer = Buffer.alloc(0);
+    return message;
+  } catch {
+    return null;
+  }
+}
+
 function processBuffer() {
   while (true) {
-    const headerBoundary = buffer.indexOf("\r\n\r\n");
-    if (headerBoundary === -1) {
-      return;
+    const headerBoundary = findHeaderBoundary(buffer);
+    if (!headerBoundary) {
+      const message = tryParseRawJsonBuffer();
+      if (!message) {
+        return;
+      }
+
+      transportMode = transportMode || "raw-json";
+      if (message.id !== undefined && message.method) {
+        void handleRequest(message);
+      }
+
+      continue;
     }
 
-    const headerText = buffer.slice(0, headerBoundary).toString("utf8");
+    transportMode = transportMode || "content-length";
+    const headerText = buffer.slice(0, headerBoundary.index).toString("utf8");
     const contentLength = parseContentLength(headerText);
     if (!Number.isFinite(contentLength)) {
       throw new Error(`Invalid Content-Length header: ${headerText}`);
     }
 
-    const messageStart = headerBoundary + 4;
+    const messageStart = headerBoundary.index + headerBoundary.delimiterLength;
     const messageEnd = messageStart + contentLength;
     if (buffer.length < messageEnd) {
       return;

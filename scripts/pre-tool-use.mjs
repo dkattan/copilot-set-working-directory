@@ -2,9 +2,21 @@
 
 import process from "node:process";
 
-import { TOOL_NAME } from "../lib/constants.mjs";
+import { PLUGIN_NAME, TOOL_NAME } from "../lib/constants.mjs";
 import { rewriteToolArgs } from "../lib/rewrite-tool-args.mjs";
 import { setSelectedCwd, touchSession, withLockedState } from "../lib/state.mjs";
+
+function parseToolArgs(toolArgs) {
+  if (typeof toolArgs !== "string") {
+    return toolArgs;
+  }
+
+  try {
+    return JSON.parse(toolArgs);
+  } catch {
+    return toolArgs;
+  }
+}
 
 const rawInput = await new Promise((resolve) => {
   let data = "";
@@ -24,9 +36,11 @@ if (typeof input.toolName !== "string" || typeof input.cwd !== "string") {
   process.exit(0);
 }
 
-if (input.toolName === TOOL_NAME) {
+if (input.toolName === TOOL_NAME || input.toolName === `${PLUGIN_NAME}-${TOOL_NAME}`) {
   process.exit(0);
 }
+
+const toolArgs = parseToolArgs(input.toolArgs);
 
 const output = await withLockedState(async (state) => {
   const sessionId = typeof input.sessionId === "string" ? input.sessionId : "unknown-session";
@@ -40,7 +54,7 @@ const output = await withLockedState(async (state) => {
   const selectedCwd = state.selectedCwd || input.cwd;
   const modifiedArgs = rewriteToolArgs({
     toolName: input.toolName,
-    toolArgs: input.toolArgs,
+    toolArgs,
     actualCwd: input.cwd,
     selectedCwd,
   });

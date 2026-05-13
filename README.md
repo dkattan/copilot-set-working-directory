@@ -80,6 +80,12 @@ The plugin also ships a skill, `working-directory-sync`, that teaches the model 
 
 If `copilot mcp list` does not show the plugin-contributed server on your CLI build, but the plugin is installed, start a fresh interactive session after installation. During development against Copilot CLI `1.0.45`, the standalone MCP server and hook rewrites validated correctly, but the noninteractive `copilot mcp list` command did not enumerate the plugin server in an isolated test home.
 
+If you installed `0.1.0` and saw the plugin skill load but the MCP server fail with `Connection closed`, or later `bash`/file tool calls kept using the original cwd after `setWorkingDirectory`, update or reinstall the plugin. Version `0.1.1` fixes direct-install MCP launching via `${PLUGIN_ROOT}`, handles the raw JSON-RPC stdio transport used by current Copilot CLI builds, and parses stringified hook tool arguments before rewriting them.
+
+```bash
+copilot plugin update copilot-set-working-directory
+```
+
 ## Development
 
 Run the test suite:

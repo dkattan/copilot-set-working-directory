@@ -1,6 +1,6 @@
 {
   "name": "copilot-set-working-directory",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Copilot CLI plugin that adds a setWorkingDirectory tool and rewrites subsequent tool calls to use the selected directory.",
   "type": "module",
   "private": true,

@@ -4,9 +4,9 @@
       "type": "stdio",
       "command": "node",
       "args": [
-        "./server/index.mjs"
+        "${PLUGIN_ROOT}/server/index.mjs"
       ],
-      "cwd": ".",
+      "cwd": "${PLUGIN_ROOT}",
       "tools": [
         "setWorkingDirectory"
       ]

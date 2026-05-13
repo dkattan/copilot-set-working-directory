@@ -1,7 +1,7 @@
 {
   "name": "copilot-set-working-directory",
   "description": "Adds a setWorkingDirectory tool for Copilot CLI and rewrites subsequent relative tool calls to use the selected directory.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Darren Kattan",
     "url": "https://github.com/dkattan"
@@ -24,9 +24,9 @@
       "type": "stdio",
       "command": "node",
       "args": [
-        "./server/index.mjs"
+        "${PLUGIN_ROOT}/server/index.mjs"
       ],
-      "cwd": ".",
+      "cwd": "${PLUGIN_ROOT}",
       "tools": [
         "setWorkingDirectory"
       ]
